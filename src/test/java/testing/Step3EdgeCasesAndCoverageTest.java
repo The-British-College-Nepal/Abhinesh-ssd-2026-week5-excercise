@@ -1,63 +1,76 @@
 package testing;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 
 /**
- * Step 3: Edge Cases, Negative Bounds & Mutation Verification.
- * 
- * Verifies that:
- * 1. setSides handles negative inputs safely with Math.abs.
- * 2. setSides(int length, int other) correctly updates sides.
- * 3. Triangle calculation bugs have been fully fixed.
- * 
- * @author mdixon (adapted by Sudan Pudasaini)
+ * Boundary value and edge case tests for Triangle.
+ *
+ * @author Abhinesh
  */
-@DisplayName("Step 3: Edge Cases, Negative Values & Full Suite Verification")
-public class Step3EdgeCasesAndCoverageTest {
+class Step3EdgeCasesAndCoverageTest {
 
-    @ParameterizedTest
-    @CsvSource({
-        "-10, 10, 10",
-        "10, -10, 10",
-        "10, 10, -10",
-        "-20, -20, -20"
-    })
-    @DisplayName("Negative side lengths are converted to absolute positive values")
-    void testNegativeSideInputs(int a, int b, int c) {
-        Triangle tri = new Triangle(a, b, c);
-        assertTrue(tri.getSideA() > 0, "Side A must be strictly positive");
-        assertTrue(tri.getSideB() > 0, "Side B must be strictly positive");
-        assertTrue(tri.getSideC() > 0, "Side C must be strictly positive");
+    @Test
+    void negativeValueInConstructorIsNormalized() {
+        Triangle t = new Triangle(-10, 10, 10);
+        assertEquals(10, t.getSideA());
+        assertEquals(10, t.getSideB());
+        assertEquals(10, t.getSideC());
+        assertTrue(t.isEquilateral());
     }
 
     @Test
-    @DisplayName("setSides(length, other) sets sideA and sideB to length, and sideC to other")
-    void testSetTwoSides() {
-        Triangle tri = new Triangle();
-        tri.setSides(20, 30);
-
-        assertEquals(20, tri.getSideA());
-        assertEquals(20, tri.getSideB());
-        assertEquals(30, tri.getSideC());
-        assertTrue(tri.isIsosceles());
-        assertFalse(tri.isEquilateral());
-        assertFalse(tri.isScalene());
+    void negativeSingleSideConstructorIsNormalized() {
+        Triangle t = new Triangle(-7);
+        assertEquals(7, t.getSideA());
+        assertEquals(7, t.getSideB());
+        assertEquals(7, t.getSideC());
+        assertTrue(t.isEquilateral());
     }
 
     @Test
-    @DisplayName("setSides(length) sets all three sides to the given absolute length")
-    void testSetOneSide() {
-        Triangle tri = new Triangle();
-        tri.setSides(-15);
+    void negativeValuesInSetSidesAreNormalized() {
+        Triangle t = new Triangle();
+        t.setSides(-10, 10, -10);
+        assertEquals(10, t.getSideA());
+        assertEquals(10, t.getSideB());
+        assertEquals(10, t.getSideC());
+        assertTrue(t.isEquilateral());
+    }
 
-        assertEquals(15, tri.getSideA());
-        assertEquals(15, tri.getSideB());
-        assertEquals(15, tri.getSideC());
-        assertTrue(tri.isEquilateral());
+    @Test
+    void setSidesWithTwoArgumentsMakesIsosceles() {
+        Triangle t = new Triangle();
+        t.setSides(20, 30);
+        assertEquals(20, t.getSideA());
+        assertEquals(20, t.getSideB());
+        assertEquals(30, t.getSideC());
+        assertTrue(t.isIsosceles());
+        assertFalse(t.isEquilateral());
+        assertFalse(t.isScalene());
+    }
+
+    @Test
+    void setSidesWithOneNegativeArgumentMakesEquilateral() {
+        Triangle t = new Triangle(1, 2, 3);
+        t.setSides(-15);
+        assertEquals(15, t.getSideA());
+        assertEquals(15, t.getSideB());
+        assertEquals(15, t.getSideC());
+        assertTrue(t.isEquilateral());
+    }
+
+    @Test
+    void copyIsIndependentOfOriginal() {
+        Triangle original = new Triangle(3, 4, 5);
+        Triangle copy = original.copy();
+        copy.setSides(9);
+        assertEquals(3, original.getSideA());
+        assertEquals(4, original.getSideB());
+        assertEquals(5, original.getSideC());
+        assertTrue(copy.isEquilateral());
     }
 }
